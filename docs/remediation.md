@@ -57,7 +57,36 @@ Apply the same pattern to `addTransaction.php` (casting `amount` strictly as num
 
 ---
 
-## 2. Anti-CSRF Synchronizer Tokens — Fixes `CWE-352` (Medium)
+## 2. Path Traversal Prevention — Fixes `CWE-22` (High)
+
+Never pass raw user input directly into filesystem calls (`include`, `file_get_contents`, `fopen`). Validate strictly against an allowlist or indirect ID map, and verify resolved canonical paths stay inside the intended base directory:
+
+```php
+<?php
+// Indirect reference map (preferred)
+$allowedFiles = [
+    1 => 'summary-template.pdf',
+    2 => 'tax-guide.pdf',
+];
+
+$fileId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$fileId || !isset($allowedFiles[$fileId])) {
+    http_response_code(404);
+    exit('File not found.');
+}
+
+$baseDir  = realpath(__DIR__ . '/../storage/exports');
+$fullPath = realpath($baseDir . DIRECTORY_SEPARATOR . basename($allowedFiles[$fileId]));
+
+if ($fullPath === false || strpos($fullPath, $baseDir . DIRECTORY_SEPARATOR) !== 0) {
+    http_response_code(403);
+    exit('Access denied.');
+}
+```
+
+---
+
+## 3. Anti-CSRF Synchronizer Tokens — Fixes `CWE-352` (Medium)
 
 ```php
 <?php

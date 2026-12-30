@@ -8,16 +8,24 @@ Authorized local dynamic security assessment (DAST) and defensive remediation gu
 
 ## Executive Summary
 
-| Risk Level | Alert Types (Full ZAP Report) | In-Scope Highlight |
+| Risk Level | Alert Types (ZAP Report) | In-Scope Highlight |
 | :--- | :---: | :--- |
-| **High** | `1` | **SQL Injection — MySQL (`CWE-89`)** across 5 endpoints (`11` instances) |
-| **Medium** | `8` | Missing Anti-CSRF tokens (`CWE-352`), Parameter Tampering (`CWE-472`), Clickjacking (`CWE-1021`), Directory Browsing (`CWE-548`), Exposed `/server-info` & `/server-status` (`CWE-538`), Missing CSP (`CWE-693`), Error Disclosure (`CWE-550`) |
+| **High** | `2` | **SQL Injection — MySQL (`CWE-89`)** (11 instances) & **Path Traversal (`CWE-22`)** on `registerUser.php` |
+| **Medium** | `8` | Missing Anti-CSRF tokens (`CWE-352`, 5 instances), Parameter Tampering (`CWE-472`), Clickjacking (`CWE-1021`), Directory Browsing (`CWE-548`), Exposed `/server-info` & `/server-status` (`CWE-538`), Missing CSP (`CWE-693`), Error Disclosure (`CWE-550`) |
 | **Low** | `12` | Missing `HttpOnly` (`CWE-1004`), `SameSite` (`CWE-1275`), `X-Content-Type-Options` (`CWE-693`), `Server` / `X-Powered-By` banner leaks (`CWE-497`) |
 | **Informational** | `8` | Auth & session detection, suspicious JS comments (`CWE-615`), cache/header review |
 
 <p align="center">
   <img src="assets/zap-summary.png" alt="OWASP ZAP Summary of Alerts Donut Chart" width="680" />
 </p>
+
+## Target Architecture
+
+- **Web Server:** Apache `2.4.58` (OpenSSL `3.1.3`) via XAMPP `v3.3.0`
+- **Backend:** Procedural PHP `8.2.12` (`mysqli` extension)
+- **Database:** MySQL / MariaDB (`mt` schema storing user credentials & transactions)
+- **Frontend:** HTML5 + Bootstrap 5 responsive UI
+- **Methodology:** Hybrid **manual exploration** (OWASP ZAP HUD, single-quote & `../` payloads) + **automated spider & active scan** (OWASP ZAP `2.17.0`).
 
 ## Assessment Methodology
 

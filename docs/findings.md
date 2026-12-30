@@ -15,13 +15,22 @@ All findings below are extracted directly from the **OWASP ZAP 2.17.0** scan aga
   - `POST /process/registerUser.php` — `name`, `email`, `password`
 - **Root Cause:** Unsanitized user input interpolated directly into MySQL query strings instead of using bound parameters.
 - **Impact:** Authentication bypass, unauthorized reading or tampering of user financial transactions, account takeover, and potential full database compromise.
+- **Confirmed Evidence:** Manual single-quote input (`'`) triggered an uncaught `mysqli_sql_exception` syntax error on `process/login.php` (also confirming verbose error disclosure).
 - **Remediation:** See [`remediation.md#1-parameterized-sql-queries-pdo`](remediation.md#1-parameterized-sql-queries-pdo).
+
+### 2. Path Traversal (`CWE-22`)
+- **Severity:** High (Automated Active Scan, Confidence: Low — flagged for manual verification)
+- **Affected Endpoint & Parameter:** `POST /process/registerUser.php` — `email`
+- **Attack Probe:** `/registerUser.php`
+- **Root Cause:** Lack of strict server-side input allowlisting / path sanitization allows directory-traversal probes (`../`) to be passed into downstream handlers.
+- **Impact:** If any parameter reaches filesystem operations, attackers can escape the web root and read sensitive application or OS configuration files.
+- **Remediation:** See [`remediation.md#2-path-traversal-prevention-fixes-cwe-22-high`](remediation.md#2-path-traversal-prevention-fixes-cwe-22-high).
 
 ---
 
 ## Medium Severity
 
-### 2. Absence of Anti-CSRF Tokens (`CWE-352`)
+### 3. Absence of Anti-CSRF Tokens (`CWE-352`)
 - **ZAP Instances:** `5`
 - **Affected Pages:** `/dashboard.php`, `/login.php`, `/profile.php`, `/register.php`
 - **Impact:** A malicious third-party site could silently submit authenticated requests (e.g., adding fake transactions or modifying profile details) on behalf of a logged-in user.
